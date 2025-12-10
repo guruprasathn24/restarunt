@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Authentication</title>
+    <link rel="stylesheet" href="index.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="background-overlay"></div>
+
+    <div class="auth-wrapper">
+        <div id="form-box">
+            <div id="form-container">
+
+                <!-- LOGIN PANEL -->
+                <div class="auth-panel" id="login-panel">
+                    <h2 class="form-title">Welcome Back</h2>
+                    <p class="form-subtitle">Sign in with your email or username.</p>
+                    
+                    <form id="loginForm">
+                        <div class="input-group">
+                            <label for="email-login">Email or Username</label>
+                            <input id="email-login" type="text" placeholder="Enter email or username" required>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="password-login">Password</label>
+                            <input id="password-login" type="password" placeholder="••••••••" required>
+                        </div>
+                        
+                        <div class="form-footer-options">
+                            <label class="checkbox-container">
+                                Keep me signed in
+                                <input id="stay-signed-in" type="checkbox">
+                                <span class="checkmark"></span>
+                            </label>
+                            <a href="#" class="forgot-password">Forgot Password?</a>
+                        </div>
+
+                        <button class="submit-btn primary-btn" type="submit">Sign In</button>
+                    </form>
+
+                    <div class="panel-switch">
+                        <p>New to LaunchSite?</p>
+                        <button class="switch-btn" onclick="slideSignup()">Create an Account</button>
+                    </div>
+                </div>
+
+                <!-- SIGNUP PANEL -->
+                <div class="auth-panel" id="signup-panel">
+                    <h2 class="form-title">Create Account</h2>
+                    
+                    <form id="signupForm">
+
+                        <div class="input-group">
+                            <label for="username-signup">Username</label>
+                            <input id="username-signup" type="text" placeholder="Your username" required>
+                            <p id="username-error" class="error-message"></p>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="email-signup">Email Address</label>
+                            <input id="email-signup" type="email" placeholder="you@example.com" required>
+                            <p id="email-error" class="error-message"></p>
+                        </div>
+
+                        <div class="input-group password-group">
+                            <label for="password-signup">Password</label>
+                            <input id="password-signup" type="password" placeholder="Create a strong password" required>
+                            <p id="password-error" class="error-message"></p>
+                        </div>
+
+                        <div class="form-footer-options">
+                            <label class="checkbox-container terms">
+                                I agree to the <a href="terms.html">Terms & Conditions</a>
+                                <input id="agree-terms" type="checkbox">
+                                <span class="checkmark"></span>
+                            </label>
+                        </div>
+
+                        <button class="submit-btn primary-btn" type="submit">Register</button>
+                    </form>
+
+                    <div class="panel-switch">
+                        <p>Already have an account?</p>
+                        <button class="switch-btn" onclick="slideLogin()">Sign In</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase Initialization -->
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+      import {
+        getAuth,
+        createUserWithEmailAndPassword,
+        signInWithEmailAndPassword
+      } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+      import {
+        getFirestore,
+        doc,
+        setDoc,
+        getDoc
+      } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyDymGkPAMLwjWZoETlWONFf0qizEZizv5c",
+        authDomain: "login-dfbcb.firebaseapp.com",
+        projectId: "login-dfbcb",
+        storageBucket: "login-dfbcb.appspot.com",
+        messagingSenderId: "1076925952050",
+        appId: "1:1076925952050:web:6840132fbe1862fb184c2b"
+      };
+
+      const app = initializeApp(firebaseConfig);
+
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+
+      window.auth = auth;
+      window.db = db;
+      window.createUserWithEmailAndPassword = createUserWithEmailAndPassword;
+      window.signInWithEmailAndPassword = signInWithEmailAndPassword;
+      window.doc = doc;
+      window.setDoc = setDoc;
+      window.getDoc = getDoc;
+    </script>
+
+    <!-- MAIN JS FILE -->
+    <script type="module" src="index.js"></script>
+
+</body>
+</html>

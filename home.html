@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Urban Foods - Food Delivery & More</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="home.css">
+
+    <style>
+        /* Inline styles to ensure text stays black and icon stays white */
+        .card-link {
+            display: block;
+            text-decoration: none !important;
+            color: inherit;
+            transition: transform 0.3s ease;
+        }
+        
+        .card-link:hover {
+            transform: translateY(-5px);
+            text-decoration: none;
+            color: inherit !important;
+        }
+        
+        .card-link:hover .service-card {
+            color: inherit !important;
+        }
+        
+        .card-link:hover .service-title {
+            color: inherit !important;
+        }
+        
+        .card-link:hover .text-gray-600 {
+            color: #666 !important;
+        }
+        
+        .service-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .card-link:hover .service-card {
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+        }
+        
+        /* Make sure icon stays white */
+        .card-link .fa-pizza-slice,
+        .card-link:hover .fa-pizza-slice {
+            color: white !important;
+        }
+        
+        /* Make sure all text in the linked card stays black */
+        .card-link,
+        .card-link h3,
+        .card-link p,
+        .card-link span {
+            color: inherit !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header sticky-top py-3">
+        <div class="container">
+            <nav class="navbar navbar-expand-lg p-0">
+                <a href="#" class="logo navbar-brand d-flex align-items-center gap-3">
+                    <i class="fas fa-utensils"></i>
+                    <span class="d-none d-md-inline">Urban Foods</span>
+                    <span class="d-md-none">UF</span>
+                </a>
+                
+                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <i class="fas fa-bars text-primary"></i>
+                </button>
+                
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto align-items-center gap-3">
+                        <li class="nav-item">
+                            <button class="login-btn px-3 px-md-4 py-2" onclick="window.location.href='Login.html'">
+                                <i class="fas fa-sign-in-alt me-2"></i> <span class="d-none d-md-inline">Sign In</span><span class="d-md-none">Login</span>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero py-5 py-lg-6 position-relative">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-5 mb-lg-0">
+                    <h1 class="hero-title fade-in-up mb-4">
+                        Order food & groceries. Discover<br>
+                        best restaurants. <span>Urban Foods it!</span>
+                    </h1>
+                    <p class="fs-5 text-gray-600 mb-5 fade-in-up delay-1">
+                        Urban Foods delivers from the best restaurants and stores near you. 
+                        Fast delivery, great prices, and exclusive offers! Satisfy your cravings in minutes.
+                    </p>
+                    
+                    <!-- FIXED: Search Container with working inputs -->
+                    <div class="search-container p-2 mb-5 fade-in-up delay-2">
+                        <div class="row g-0 align-items-center">
+                            <div class="col-md-5 d-flex align-items-center ps-2 ps-md-3">
+                                <i class="fas fa-map-marker-alt text-primary me-2"></i>
+                                <input type="text" 
+                                       class="form-control-custom" 
+                                       id="locationInput" 
+                                       placeholder="Enter your delivery location"
+                                       value="Coimbatore, TN">
+                            </div>
+                            <div class="col-md-1 d-none d-md-flex justify-content-center">
+                                <div class="divider"></div>
+                            </div>
+                            <div class="col-md-4 d-flex align-items-center ps-2 ps-md-3 mt-2 mt-md-0">
+                                <i class="fas fa-search text-gray me-2"></i>
+                                <input type="text" 
+                                       class="form-control-custom" 
+                                       id="searchInput" 
+                                       placeholder="Search for restaurants, items">
+                            </div>
+                            <div class="col-md-2 ps-2 mt-2 mt-md-0">
+                                <button class="search-btn w-100" id="searchButton">
+                                    <i class="fas fa-search me-2"></i> <span class="d-none d-md-inline">Find</span><span class="d-md-none">Go</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Loading Spinner -->
+                    <div class="spinner" id="loadingSpinner"></div>
+                    
+                    <!-- Search Results -->
+                    <div id="searchResults" class="mt-4 fade-in-up" style="display: none;">
+                        <h4 class="mb-3">Search Results</h4>
+                        <div class="list-group" id="resultsList"></div>
+                    </div>
+                    
+                    <!-- Stats -->
+                    <div class="row text-center fade-in-up delay-3 mt-4">
+                        <div class="col-4 col-md-4 mb-3 mb-md-0">
+                            <div class="stat-number text-primary">10K+</div>
+                            <div class="stat-label text-gray">Restaurants</div>
+                        </div>
+                        <div class="col-4 col-md-4 mb-3 mb-md-0">
+                            <div class="stat-number text-primary">30min</div>
+                            <div class="stat-label text-gray">Avg. Delivery</div>
+                        </div>
+                        <div class="col-4 col-md-4">
+                            <div class="stat-number text-primary">500K+</div>
+                            <div class="stat-label text-gray">Happy Customers</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6 text-center">
+                    <div class="hero-image-main pulse">
+                        <div class="hero-image-content text-white p-4">
+                            <i class="fas fa-concierge-bell mb-4"></i>
+                            <h2 class="display-5 fw-bold mb-3">Urban Foods</h2>
+                            <p class="fs-4">Food & Grocery Delivery</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="services py-5 position-relative">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="section-title fade-in-up mb-4">Our Services</h2>
+                <p class="fs-5 text-gray-600 mt-4 fade-in-up delay-1">
+                    Discover all the amazing ways Urban Foods can serve you
+                </p>
+            </div>
+            
+            <div class="row g-4">
+                <!-- Food Delivery Card - NOW WITH HYPERLINK (text stays black, icon stays white) -->
+                <div class="col-md-6 col-lg-4 fade-in-up delay-1">
+                    <a href="food-delivery.html" class="card-link">
+                        <div class="service-card h-100">
+                            <div class="service-icon-container">
+                                <div class="service-bg-gradient"></div>
+                                <i class="fas fa-pizza-slice text-white"></i>
+                            </div>
+                            <div class="p-4">
+                                <h3 class="service-title mb-3">
+                                    <i class="fas fa-hamburger"></i>
+                                    FOOD DELIVERY
+                                </h3>
+                                <p class="text-gray-600 mb-4">
+                                    Order from your favorite restaurants and get food delivered 
+                                    fresh to your doorstep. Wide variety of cuisines available.
+                                </p>
+                                <span class="service-offer hai" style="color: white !important;">UPTO 60% OFF</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Instant Grocery Card -->
+                <div class="col-md-6 col-lg-4 fade-in-up delay-2">
+                    <div class="service-card h-100">
+                        <div class="service-icon-container">
+                            <div class="service-bg-gradient"></div>
+                            <i class="fas fa-shopping-basket text-white"></i>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="service-title mb-3">
+                                <i class="fas fa-bolt"></i>
+                                INSTANT GROCERY
+                            </h3>
+                            <p class="text-gray-600 mb-4">
+                                Get groceries delivered in minutes from nearby stores. 
+                                Fresh produce, household items, and daily essentials.
+                            </p>
+                            <span class="service-offer">UPTO 60% OFF</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dine Out Card -->
+                <div class="col-md-12 col-lg-4 fade-in-up delay-3">
+                    <div class="service-card h-100">
+                        <div class="service-icon-container">
+                            <div class="service-bg-gradient"></div>
+                            <i class="fas fa-store text-white"></i>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="service-title mb-3">
+                                <i class="fas fa-utensils"></i>
+                                EAT OUT & SAVE MORE
+                            </h3>
+                            <p class="text-gray-600 mb-4">
+                                Discover great restaurants and get exclusive discounts 
+                                when dining out. Book tables and save on your meals.
+                            </p>
+                            <span class="service-offer">UPTO 50% OFF</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats py-5">
+        <div class="container">
+            <div class="row g-4 text-center">
+                <div class="col-6 col-md-3 fade-in-up">
+                    <div class="stat-number">10K+</div>
+                    <div class="stat-label">Restaurant Partners</div>
+                </div>
+                <div class="col-6 col-md-3 fade-in-up delay-1">
+                    <div class="stat-number">100+</div>
+                    <div class="stat-label">Cities</div>
+                </div>
+                <div class="col-6 col-md-3 fade-in-up delay-2">
+                    <div class="stat-number">1M+</div>
+                    <div class="stat-label">Orders Delivered</div>
+                </div>
+                <div class="col-6 col-md-3 fade-in-up delay-3">
+                    <div class="stat-number">24/7</div>
+                    <div class="stat-label">Customer Support</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Urban Foods Section -->
+    <section class="why-choose py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="section-title fade-in-up mb-4">Why Choose Urban Foods?</h2>
+                <p class="fs-5 text-gray-600 mt-4 fade-in-up delay-1">
+                    Experience the best in food delivery and more
+                </p>
+            </div>
+            
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6 fade-in-up delay-1">
+                    <div class="feature-card p-4 p-md-5 h-100">
+                        <div class="feature-icon mb-4">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <h3 class="feature-title mb-4">Premium Experience</h3>
+                        <p class="text-gray-600 mb-4">
+                            Urban Foods is not just another food delivery service. We provide a premium 
+                            experience with curated restaurants, quality ingredients, and exceptional 
+                            customer service that sets us apart from the competition.
+                        </p>
+                        <ul class="reasons-list">
+                            <li>Curated selection of premium restaurants</li>
+                            <li>Quality assurance for every order</li>
+                            <li>Professional delivery partners</li>
+                            <li>24/7 customer support</li>
+                            <li>Exclusive member benefits</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6">
+                    <div class="row g-4">
+                        <div class="col-md-6 fade-in-up delay-2">
+                            <div class="feature-card p-4 text-center h-100">
+                                <div class="feature-icon mb-4">
+                                    <i class="fas fa-bolt"></i>
+                                </div>
+                                <h3 class="feature-title mb-3">Lightning Fast Delivery</h3>
+                                <p class="text-gray-600">Get your food delivered in 30 minutes or less, guaranteed!</p>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 fade-in-up delay-3">
+                            <div class="feature-card p-4 text-center h-100">
+                                <div class="feature-icon mb-4">
+                                    <i class="fas fa-shield-alt"></i>
+                                </div>
+                                <h3 class="feature-title mb-3">Safe & Secure</h3>
+                                <p class="text-gray-600">Contactless delivery and secure payments for your safety</p>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 fade-in-up delay-3">
+                            <div class="feature-card p-4 text-center h-100">
+                                <div class="feature-icon mb-4">
+                                    <i class="fas fa-tags"></i>
+                                </div>
+                                <h3 class="feature-title mb-3">Best Prices</h3>
+                                <p class="text-gray-600">Great discounts and offers on every order you place</p>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 fade-in-up delay-4">
+                            <div class="feature-card p-4 text-center h-100">
+                                <div class="feature-icon mb-4">
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <h3 class="feature-title mb-3">Premium Quality</h3>
+                                <p class="text-gray-600">Only the best restaurants and grocery stores partnered with us</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer pt-5 position-relative">
+        <div class="container">
+            <div class="row g-5 mb-5">
+                <div class="col-lg-3 col-md-6">
+                    <h3 class="footer-title mb-4">Urban Foods</h3>
+                    <p class="text-gray-300 mb-4">
+                        Delivering happiness to your doorstep. Order food, groceries, and more.
+                    </p>
+                    <div class="d-flex gap-3">
+                        <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6">
+                    <h3 class="footer-title mb-4">Company</h3>
+                    <ul class="footer-links list-unstyled">
+                        <li class="mb-2"><a href="#"><i class="fas fa-chevron-right me-2"></i> About Us</a></li>
+                        <li class="mb-2"><a href="#"><i class="fas fa-chevron-right me-2"></i> Careers</a></li>
+                        <li class="mb-2"><a href="#"><i class="fas fa-chevron-right me-2"></i> Blog</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right me-2"></i> Press</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-3 col-md-6">
+                    <h3 class="footer-title mb-4">For You</h3>
+                    <ul class="footer-links list-unstyled">
+                        <li class="mb-2"><a href="#"><i class="fas fa-chevron-right me-2"></i> Privacy</a></li>
+                        <li class="mb-2"><a href="#"><i class="fas fa-chevron-right me-2"></i> Terms</a></li>
+                        <li class="mb-2"><a href="#"><i class="fas fa-chevron-right me-2"></i> Security</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right me-2"></i> Sitemap</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-3 col-md-6">
+                    <h3 class="footer-title mb-4">Contact Us</h3>
+                    <ul class="footer-links list-unstyled">
+                        <li class="mb-2">
+                            <a href="mailto:help@urbanfoods.com"><i class="fas fa-envelope me-2"></i> help@urbanfoods.com</a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="tel:+11234567890"><i class="fas fa-phone me-2"></i> +1 (123) 456-7890</a>
+                        </li>
+                        <li>
+                            <a href="#"><i class="fas fa-map-marker-alt me-2"></i> 123 Food Street, NYC</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="copyright pt-4 text-center">
+                <p class="mb-0">&copy; <span id="currentYear">2024</span> <span>Urban Foods</span>. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="home.js"></script>
+    
+    <script>
+        // Add hover effect for the card link
+        document.addEventListener('DOMContentLoaded', function() {
+            const cardLink = document.querySelector('.card-link');
+            if (cardLink) {
+                cardLink.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                    this.style.transition = 'transform 0.3s ease';
+                });
+                
+                cardLink.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            }
+            
+            // Set current year in footer
+            document.getElementById('currentYear').textContent = new Date().getFullYear();
+        });
+    </script>
+</body>
+</html>

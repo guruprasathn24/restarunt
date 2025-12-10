@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Urban Foods | Restaurant Discovery</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="food-delivery.css">
+    <!-- Vue.js CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#ff6b35">
+</head>
+<body>
+    <!-- Vue App Container -->
+    <div id="app">
+        <header>
+            <div class="container">
+                <div class="header-content">
+                    <!-- Left section: Logo -->
+                    <div class="header-left">
+                        <a href="index.html" class="logo">
+                            <div class="logo-icon">
+                                <i class="fas fa-utensils"></i>
+                            </div>
+                            <h1>Urban<span>Foods</span></h1>
+                        </a>
+                    </div>
+                    
+                    <!-- Center section: Search and Location -->
+                    <div class="header-center">
+                        <div class="search-container">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" class="search-bar" v-model="searchQuery" @input="filterFoodItems" 
+                                   placeholder="Search for restaurants, cuisines, or dishes..." 
+                                   aria-label="Search food items">
+                        </div>
+                        <div class="location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <div class="location-text">
+                                <span class="delivery-to">Delivery to</span>
+                                <span class="city">Coimbatore, Tamil Nadu</span>
+                            </div>
+                            <i class="fas fa-chevron-down location-dropdown"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Right section: User actions -->
+                    <div class="header-right">
+                        <div class="user-actions">
+                            <a href="#" class="action-link" @click.prevent="showHelp">
+                                <i class="far fa-question-circle"></i>
+                                <span>Help</span>
+                            </a>
+                            <a href="#" class="action-link" @click.prevent="toggleUserMenu">
+                                <i class="far fa-user"></i>
+                                <span>{{ currentUser }}</span>
+                            </a>
+                            <!-- User Menu Dropdown -->
+                            <div class="user-menu" v-if="showUserMenu" @click.stop>
+                                <div class="user-menu-header">
+                                    <i class="fas fa-user-circle"></i>
+                                    <div>
+                                        <strong>{{ currentUser }}</strong><br>
+                                        <small>{{ userEmail }}</small>
+                                    </div>
+                                </div>
+                                <div class="user-menu-item" @click="goToProfile">
+                                    <i class="fas fa-user"></i> My Profile
+                                </div>
+                                <div class="user-menu-item" @click="goToOrders">
+                                    <i class="fas fa-shopping-bag"></i> My Orders
+                                </div>
+                                <div class="user-menu-divider"></div>
+                                <div class="user-menu-item logout" @click="logout">
+                                    <i class="fas fa-sign-out-alt"></i> Logout
+                                </div>
+                            </div>
+                            <div class="cart-icon" @click="openCart" role="button" tabindex="0" 
+                                 @keyup.enter="openCart" @keyup.space="openCart">
+                                <div class="cart-wrapper">
+                                    <i class="fas fa-shopping-cart"></i>
+                                    <span class="cart-count">{{ cartCount }}</span>
+                                </div>
+                                <span class="cart-text">Cart</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="container">
+            <div class="categories-section">
+                <!-- Dynamic greeting based on current user -->
+                <h2 class="section-title">{{ greetingMessage }}</h2>
+                <div class="categories">
+                    <a v-for="category in categories" 
+                       :key="category.id"
+                       :href="category.page" 
+                       class="category-item"
+                       :class="{ active: currentCategory === category.name }"
+                       @click.prevent="loadCategory(category)"
+                       :aria-label="category.name">
+                        <div class="category-image">
+                            <img :src="category.image" :alt="category.name" loading="lazy">
+                        </div>
+                        <div class="category-name">{{ category.name }}</div>
+                    </a>
+                </div>
+            </div>
+            
+            <h2 class="section-title">{{ currentCategory }} Items</h2>
+            <div class="food-grid">
+                <div v-for="item in filteredItems" :key="item.id" class="food-card">
+                    <div v-if="item.price > 250" class="offer-badge">₹50 OFF</div>
+                    <div class="price-badge">₹{{ item.price }}</div>
+                    <div class="card-image">
+                        <img :src="item.image" :alt="item.name" loading="lazy">
+                    </div>
+                    <div class="card-content">
+                        <h3 class="food-name">{{ item.name }}</h3>
+                        <div class="food-rating">
+                            <span class="rating-value">{{ item.rating }}</span>
+                            <span class="rating-time">{{ item.time }}</span>
+                        </div>
+                        <p class="food-cuisine">{{ item.restaurant }}</p>
+                        <div class="food-price">
+                            <span class="price">₹{{ item.price }}</span>
+                            <button class="add-to-cart-btn" @click="addToCart(item)" 
+                                    aria-label="Add to cart">
+                                <i class="fas fa-cart-plus"></i> Add
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div v-if="filteredItems.length === 0" class="no-results">
+                    <i class="fas fa-utensils"></i>
+                    <h3>No items found</h3>
+                    <p>Try searching for something else!</p>
+                    <button class="profile-btn primary" @click="clearSearch">
+                        <i class="fas fa-times"></i> Clear Search
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Cart Modal -->
+        <div class="overlay" v-if="showCart" @click="closeCart"></div>
+        <div class="cart-modal" v-if="showCart">
+            <div class="cart-header">
+                <h3>{{ currentUser }}'s Cart</h3>
+                <div class="close-cart" @click="closeCart" role="button" tabindex="0" 
+                     @keyup.enter="closeCart" @keyup.space="closeCart">&times;</div>
+            </div>
+            <div class="cart-items">
+                <div v-if="cart.length === 0" class="empty-cart">
+                    <i class="fas fa-shopping-cart"></i>
+                    <h3>Your cart is empty</h3>
+                    <p>Add some delicious items to get started!</p>
+                    <button class="profile-btn primary" @click="closeCart" style="margin-top: 1rem;">
+                        <i class="fas fa-utensils"></i> Browse Menu
+                    </button>
+                </div>
+                <div v-for="(item, index) in cart" :key="index" class="cart-item">
+                    <div class="cart-item-info">
+                        <h4>{{ item.name }}</h4>
+                        <div class="cart-item-price">₹{{ item.price }} × {{ item.quantity }} = ₹{{ item.price * item.quantity }}</div>
+                    </div>
+                    <div class="cart-item-quantity">
+                        <button class="quantity-btn decrease" @click="updateQuantity(index, -1)" 
+                                aria-label="Decrease quantity">-</button>
+                        <span class="quantity">{{ item.quantity }}</span>
+                        <button class="quantity-btn increase" @click="updateQuantity(index, 1)" 
+                                aria-label="Increase quantity">+</button>
+                    </div>
+                </div>
+            </div>
+            <div class="cart-total">
+                <span>Total:</span>
+                <span>₹{{ cartTotal }}</span>
+            </div>
+            <button class="checkout-btn" @click="checkout" :disabled="cart.length === 0" 
+                    :class="{ 'disabled': cart.length === 0 }">
+                Proceed to Checkout
+            </button>
+        </div>
+
+        <footer>
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-section">
+                        <h3>Urban Foods</h3>
+                        <p>Discover the best restaurants in your city. Order food online with fast delivery.</p>
+                    </div>
+                    <div class="footer-section">
+                        <h3>Quick Links</h3>
+                        <ul>
+                            <li><a href="index.html">Home</a></li>
+                            <li><a href="#">Categories</a></li>
+                            <li><a href="#">Offers</a></li>
+                            <li><a href="#">Help Center</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-section">
+                        <h3>Contact Us</h3>
+                        <ul>
+                            <li><i class="fas fa-phone"></i> +91 98765 43210</li>
+                            <li><i class="fas fa-envelope"></i> support@urbanfoods.com</li>
+                            <li><i class="fas fa-map-marker-alt"></i> Coimbatore, Tamil Nadu</li>
+                        </ul>
+                    </div>
+                    <div class="footer-section">
+                        <h3>Follow Us</h3>
+                        <ul>
+                            <li><a href="#"><i class="fab fa-facebook"></i> Facebook</a></li>
+                            <li><a href="#"><i class="fab fa-instagram"></i> Instagram</a></li>
+                            <li><a href="#"><i class="fab fa-twitter"></i> Twitter</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="copyright">
+                    <p>&copy; 2024 Urban Foods. All rights reserved.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+    <script type="module" src="food-delivery.js"></script>
+</body>
+</html>
